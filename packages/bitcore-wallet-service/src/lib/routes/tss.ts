@@ -136,7 +136,7 @@ export class TssRouter {
         // version was not given by client until 1.1, so fallback to 1.0
         const { message, m, version = 1.0, timeLimit } = req.body;
         const copayerId = req.headers['x-identity'] as string;
-        await TssSign.processMessage({ id, message, m, copayerId, version, timeLimit });
+        await TssSign.processMessage({ id, message, m, copayerId, walletId: req.walletId, version, timeLimit });
         return res.send();
       } catch (err) {
         return returnError(err ?? 'unknown', res, req);

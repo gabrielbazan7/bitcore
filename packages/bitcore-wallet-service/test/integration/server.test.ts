@@ -10911,6 +10911,24 @@ describe('Wallet service', function() {
       removeTssSigSession.args.map(([arg]) => arg.id).should.deep.equal([`${utxoTxp.id}:input0`, `${utxoTxp.id}:input1`]);
     });
 
+    it('should remove the TSS signing session of its own wallet', async function() {
+      const sessions = server.storage.db.collection(Storage.collections.TSS_SIGN);
+      await sessions.insertOne({ id: `${txp.id}:input0`, walletId: wallet.id });
+
+      await util.promisify(server.removePendingTx).call(server, { txProposalId: txp.id });
+
+      (await sessions.countDocuments({ id: `${txp.id}:input0` })).should.equal(0);
+    });
+
+    it('should keep the TSS signing session of another wallet with the same id', async function() {
+      const sessions = server.storage.db.collection(Storage.collections.TSS_SIGN);
+      await sessions.insertOne({ id: `${txp.id}:input0`, walletId: 'other-wallet' });
+
+      await util.promisify(server.removePendingTx).call(server, { txProposalId: txp.id });
+
+      (await sessions.countDocuments({ id: `${txp.id}:input0` })).should.equal(1);
+    });
+
     it('should return the error if the proposal cannot be removed', async function() {
       sinon.stub(server.storage, 'removeTx').yields(new Error('db down'));
       const removeTssSigSession = sinon.spy(server.storage, 'removeTssSigSession');

@@ -1188,6 +1188,7 @@ describe('TSS', function() {
     const createSigSession = async (opts: { timeLimit?: number } = {}) => {
       const doc = TssSigGenModel.create({
         id: SESSION_ID,
+        walletId: 'test',
         message: sigMessage(0) as any,
         m: 2,
         copayerId: copayerIds[0],
@@ -1262,6 +1263,14 @@ describe('TSS', function() {
           { partyId: 1, copayerId: copayerIds[1] }
         ]);
         session.getCurrentRound().should.equal(1);
+      });
+
+      it('should error if a copayer of another wallet joins', async function() {
+        (await post(path, { message: broadcastMessage(0), m: 2, version: 1.1 }, partyAuth(0))).status.should.equal(200);
+        await storage.db.collection(BWS.Storage.collections.COPAYERS_LOOKUP).updateOne({ copayerId: copayerIds[1] }, { $set: { walletId: 'other' } });
+
+        const res = await post(path, { message: broadcastMessage(1), version: 1.1 }, partyAuth(1));
+        expectError(res, 401, 'NOT_AUTHORIZED', 'Copayer not found in session');
       });
 
       it('should error if a copayer joins a full session', async function() {

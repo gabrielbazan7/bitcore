@@ -164,6 +164,9 @@ export function authTssSignRequest(params: { joinable?: boolean } = {}): express
       const session: TssSigGenModel = await storage.fetchTssSigSession({ id });
       // If !session, it needs to be initiated
       if (session) {
+        if (session.walletId !== copayer.walletId) {
+          throw Errors.NOT_AUTHORIZED.withMessage('Copayer not found in session');
+        }
         if (session.isExpired()) {
           throw Errors.TSS_SESSION_EXPIRED;
         }
@@ -181,6 +184,7 @@ export function authTssSignRequest(params: { joinable?: boolean } = {}): express
       } else if (body?.message?.round !== 0) {
         throw Errors.TSS_SESSION_NOT_FOUND;
       }
+      req.walletId = copayer.walletId;
       
       return next();
     } catch (err) {

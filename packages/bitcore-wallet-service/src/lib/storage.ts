@@ -2114,8 +2114,8 @@ export class Storage {
     );
   }
 
-  async removeTssSigSession({ id }: { id: string }) {
-    return this.db.collection(collections.TSS_SIGN).deleteOne({ id }, { w: 1 });
+  async removeTssSigSession({ id, walletId }: { id: string; walletId: string }) {
+    return this.db.collection(collections.TSS_SIGN).deleteOne({ id, walletId }, { w: 1 });
   }
 
 }

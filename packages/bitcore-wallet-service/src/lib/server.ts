@@ -3420,7 +3420,7 @@ export class WalletService implements IWalletService {
             if (err) return cb(err);
             try { 
               const sessionCount = ChainService.isUTXOChain(txp.chain) ? (Array.isArray(txp.inputPaths) && txp.inputPaths.length) || 1 : txp.outputs?.length || 1;
-              await Promise.all(Array.from({ length: sessionCount }, (_, i) => this.storage.removeTssSigSession({ id: `${txp.id}:input${i}` })));
+              await Promise.all(Array.from({ length: sessionCount }, (_, i) => this.storage.removeTssSigSession({ id: `${txp.id}:input${i}`, walletId: this.walletId })));
             } catch (err) {
               logger.warn('Error removing tss sig session for wallet %s txp %s: %o', this.walletId, txp.id, err);
             }

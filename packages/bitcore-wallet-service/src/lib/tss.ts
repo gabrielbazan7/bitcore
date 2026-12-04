@@ -813,12 +813,13 @@ class TssSignClass {
     m?: string | number;
     /** Copayer ID of the sender */
     copayerId: string;
+    walletId: string;
     /** TSS sig generation version */
     version: number;
     /** Time limit for the session in minutes, after which the session expires. Only applies on session initialization */
     timeLimit?: number;
   }) {
-    const { id, message, m, copayerId, timeLimit } = params;
+    const { id, message, m, copayerId, walletId, timeLimit } = params;
     if (!id || typeof id !== 'string') {
       throw Errors.TSS_GENERIC_ERROR.withMessage('Invalid id provided: ' + id);
     }
@@ -884,7 +885,7 @@ class TssSignClass {
       if (!this._isValidBroadcastMessage({ message })) {
         throw Errors.TSS_INVALID_MESSAGE.withMessage('Invalid broadcast message provided');
       }  
-      await this._initSession({ id, message, m, storage, copayerId, version, timeLimit });
+      await this._initSession({ id, message, m, storage, copayerId, walletId, version, timeLimit });
     } else {
       throw Errors.TSS_SESSION_NOT_FOUND;
     }
@@ -921,18 +922,20 @@ class TssSignClass {
     storage: Storage;
     /** Party 0's copayer ID */
     copayerId: string;
+    walletId: string;
     /** TSS sig generation version given by client to ensure compatibility with others */
     version: number;
     /** Time limit for the session in minutes, after which the session expires. Only applies on session initialization */
     timeLimit?: number;
   }): Promise<void> {
-    const { id, message, storage, copayerId, version, timeLimit } = params;
+    const { id, message, storage, copayerId, walletId, version, timeLimit } = params;
     const m = parseInt(params.m as string);
     if (!m || m < 1) {
       throw Errors.TSS_GENERIC_ERROR.withMessage('Invalid m provided: ' + m);
     }
     const doc = TssSigGenModel.create({
       id,
+      walletId,
       message,
       m,
       copayerId,
